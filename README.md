@@ -1,36 +1,42 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Fut Lagoense — Frontend
 
-## Getting Started
+> 📘 **O que é isto?** É a parte visual do Fut Lagoense — o que abre no navegador. Tem duas partes: o **site público** (qualquer um vê campeonatos, classificação e resultados) e o **painel** (área com login, onde organizadores e admins gerenciam tudo). Ele busca os dados no backend (a API).
+>
+> Novo no projeto? Comece pelo [glossário](./docs/GLOSSARIO.md) e pela [arquitetura](./docs/ARQUITETURA.md).
 
-First, run the development server:
+## Stack
+- **Next.js (App Router)** + **React 19**
+- **Tailwind CSS v4** (tokens OKLCH) + **@base-ui** (componentes acessíveis)
+- **next-themes** (5 temas) · **Zustand** (estado de auth) · **react-hook-form** (formulários)
+- **axios** (API autenticada) · **sonner** (toasts)
 
+## Pré-requisitos
+- Node.js 18+ (testado em 22)
+- Backend Fut Lagoense rodando (ver `../backend`)
+
+## Setup
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+# 1. Instalar dependências
+npm install
+
+# 2. Configurar o endereço da API (onde o backend está rodando)
+echo 'NEXT_PUBLIC_API_URL=http://localhost:3001' > .env.local
+
+# 3. Rodar em desenvolvimento
+npm run dev        # http://localhost:3000
+
+# Build de produção
+npm run build && npm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+> 💡 `NEXT_PUBLIC_API_URL` é o **endereço do backend**. Sem ela (ou apontando errado), o site não consegue buscar dados. É usada tanto nas chamadas com login (`src/lib/api.js`) quanto nas públicas (`publicFetch`).
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+> 💡 O upload de escudos de times usa o **Supabase Storage**, mas as credenciais ficam **apenas no backend** (`SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY`). O frontend não precisa de nenhuma variável do Supabase — ver `backend/.env.example`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Documentação
+- 📖 **Glossário (comece por aqui se for iniciante):** [`docs/GLOSSARIO.md`](./docs/GLOSSARIO.md) — termos do frontend em português simples.
+- 📐 **Arquitetura interna:** [`docs/ARQUITETURA.md`](./docs/ARQUITETURA.md) — estrutura, como os dados chegam na tela, login, temas, permissões, como adicionar telas.
+- 📖 **Guia de uso:** [`docs/GUIA-DE-USO.md`](./docs/GUIA-DE-USO.md) — passo a passo para organizadores e admins.
+- 🤖 **Para agentes:** [`AGENTS.md`](./AGENTS.md) (convenções + regra de manutenção de docs).
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+> **Manutenção:** ao alterar telas/fluxos/arquitetura, atualize a documentação correspondente.
