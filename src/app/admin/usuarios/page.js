@@ -18,6 +18,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 import PageShell from '@/components/ui/page-shell';
 import PageHeader from '@/components/ui/page-header';
 import EmptyState from '@/components/ui/empty-state';
@@ -136,7 +137,7 @@ export default function UsuariosPage() {
         subtitle="Gerencie organizadores e administradores do sistema."
         actions={
           canManageAdmins && (
-            <Button size="sm" onClick={() => setCreateOpen(true)}>
+            <Button onClick={() => setCreateOpen(true)}>
               <Plus className="h-4 w-4" /> Novo usuário
             </Button>
           )
@@ -178,36 +179,36 @@ export default function UsuariosPage() {
 
               <div className="flex shrink-0 items-center gap-1">
                 {canViewTeams && u.role === 'user' && (
-                  <Button variant="ghost" size="icon-sm" render={<Link href={`/admin/usuarios/${u.id}/times`} />} aria-label="Ver times" title="Ver times do organizador">
-                    <Users className="h-3.5 w-3.5" />
-                  </Button>
+                  <Tooltip>
+                    <TooltipTrigger render={<Button variant="ghost" size="icon" aria-label="Ver times" render={<Link href={`/admin/usuarios/${u.id}/times`} />} />}>
+                      <Users className="h-3.5 w-3.5" />
+                    </TooltipTrigger>
+                    <TooltipContent>Ver times do organizador</TooltipContent>
+                  </Tooltip>
                 )}
                 {canEditTarget(u) && (
-                  <Button variant="ghost" size="icon-sm" onClick={() => setEditUser(u)} aria-label="Editar">
-                    <Pencil className="h-3.5 w-3.5" />
-                  </Button>
+                  <Tooltip>
+                    <TooltipTrigger render={<Button variant="ghost" size="icon" onClick={() => setEditUser(u)} aria-label="Editar usuário" />}>
+                      <Pencil className="h-3.5 w-3.5" />
+                    </TooltipTrigger>
+                    <TooltipContent>Editar usuário</TooltipContent>
+                  </Tooltip>
                 )}
                 {canManageOrganizers && !u.isSuperAdmin && u.id !== currentUser?.id && (
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    onClick={() => handleToggleActive(u)}
-                    aria-label={u.isActive ? 'Desativar' : 'Reativar'}
-                    title={u.isActive ? 'Desativar' : 'Reativar'}
-                  >
-                    {u.isActive ? <Ban className="h-3.5 w-3.5" /> : <CheckCircle2 className="h-3.5 w-3.5 text-primary" />}
-                  </Button>
+                  <Tooltip>
+                    <TooltipTrigger render={<Button variant="ghost" size="icon" onClick={() => handleToggleActive(u)} aria-label={u.isActive ? 'Desativar' : 'Reativar'} />}>
+                      {u.isActive ? <Ban className="h-3.5 w-3.5" /> : <CheckCircle2 className="h-3.5 w-3.5 text-primary" />}
+                    </TooltipTrigger>
+                    <TooltipContent>{u.isActive ? 'Desativar' : 'Reativar'}</TooltipContent>
+                  </Tooltip>
                 )}
                 {canManageOrganizers && !u.isSuperAdmin && u.id !== currentUser?.id && (
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    className="text-destructive hover:text-destructive"
-                    onClick={() => handleDelete(u)}
-                    aria-label="Excluir"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </Button>
+                  <Tooltip>
+                    <TooltipTrigger render={<Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" onClick={() => handleDelete(u)} aria-label="Excluir conta" />}>
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </TooltipTrigger>
+                    <TooltipContent>Excluir conta</TooltipContent>
+                  </Tooltip>
                 )}
               </div>
             </div>

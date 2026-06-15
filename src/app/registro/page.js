@@ -14,6 +14,7 @@ import { Label } from '@/components/ui/label';
 import { useLogin } from '@/hooks/useAuth';
 import { API_BASE } from '@/lib/publicFetch';
 import { notifyError } from '@/lib/handleApi';
+import GoogleAuthButton from '@/components/auth/GoogleAuthButton';
 import axios from 'axios';
 import { toast } from 'sonner';
 
@@ -141,6 +142,8 @@ export default function RegistroPage() {
               {loading ? 'Criando conta...' : 'Criar Conta'}
             </Button>
           </form>
+
+          <GoogleAuthButton />
         </div>
 
         <p className="text-center text-sm text-muted-foreground mt-4 space-x-3">

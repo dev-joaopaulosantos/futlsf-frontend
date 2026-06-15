@@ -15,7 +15,7 @@ export default function ThemeProvider({ children }) {
     <NextThemesProvider
       attribute="class"
       defaultTheme="dark"
-      themes={['light', 'dark', 'theme-fogo', 'theme-nacional', 'theme-estadio']}
+      themes={['light', 'dark']}
       disableTransitionOnChange
     >
       {children}

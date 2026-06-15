@@ -31,6 +31,8 @@ npm run build && npm start
 
 > 💡 `NEXT_PUBLIC_API_URL` é o **endereço do backend**. Sem ela (ou apontando errado), o site não consegue buscar dados. É usada tanto nas chamadas com login (`src/lib/api.js`) quanto nas públicas (`publicFetch`).
 
+> 💡 **Login com Google (opcional):** defina `NEXT_PUBLIC_GOOGLE_CLIENT_ID` no `.env.local` com o mesmo Client ID configurado no backend (`GOOGLE_CLIENT_ID`). Sem ela, o botão "Entrar com Google" simplesmente não aparece e o login por e-mail/senha segue normal. Passo a passo de como obter o Client ID: ver `backend/README.md`.
+
 > 💡 O upload de escudos de times usa o **Supabase Storage**, mas as credenciais ficam **apenas no backend** (`SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY`). O frontend não precisa de nenhuma variável do Supabase — ver `backend/.env.example`.
 
 ## Documentação

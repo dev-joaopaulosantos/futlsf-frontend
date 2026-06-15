@@ -13,8 +13,8 @@ Este guia é sobre o **uso** do sistema. O **site público** mostra campeonatos 
 
 ## Visão pública (sem login)
 Qualquer pessoa pode, em `/`:
-- Ver a lista de campeonatos.
-- Abrir um campeonato (`/torneios/:id`): fases em abas, classificação (pontos corridos), chaveamento (mata-mata), pódio e premiações.
+- Ver a lista de campeonatos, com **busca por nome** e **filtro por status** (Todos/Não iniciado/Em andamento/Encerrado/Cancelado).
+- Abrir um campeonato (`/torneios/:id`): **estatísticas** (partidas realizadas/agendadas, total e média de gols), **agenda** ("Próximas partidas" e "Últimos resultados" reunindo todas as fases), fases em abas, classificação (pontos corridos), chaveamento (mata-mata), pódio e premiações.
 - Ver a classificação de um grupo (`/torneios/:id/grupos/:id`).
 
 ---
@@ -24,6 +24,7 @@ Qualquer pessoa pode, em `/`:
 ### 1. Criar conta e entrar
 - **Registrar:** `/registro` (nome, e-mail, senha). Após criar, o login é automático.
 - **Entrar:** `/login`. Você cai no **painel** (`/admin`).
+- **Entrar com Google:** nas telas `/login` e `/registro`, o botão **"Continuar com Google"** entra (ou cria a conta na hora) usando sua conta Google — sem precisar de senha. Se você já tinha uma conta com o mesmo e-mail, ela é vinculada e você passa a entrar pelos dois jeitos. Contas criadas pelo Google entram como **organizador**. (O botão só aparece se o administrador tiver configurado o login Google.)
 
 ### 2. Criar um campeonato
 1. No painel, **Campeonatos → Novo Campeonato**.
@@ -47,6 +48,7 @@ No campeonato → **Fases → Nova Fase**. Escolha o **tipo**:
 3. A **classificação** é calculada automaticamente a partir das partidas encerradas (critérios: pontos → vitórias → saldo de gols → gols pró).
 
 ### 6. Lançar partidas e placares
+- **Gerar confrontos automaticamente:** dentro de um grupo, o botão **"Gerar confrontos"** cria de uma vez todas as partidas entre os times do grupo, em dois formatos à escolha: **turno único** (cada dupla se enfrenta uma vez) ou **ida e volta** (cada dupla joga duas vezes, com o mando de campo alternado — como o Brasileirão). Confrontos que já existem não são duplicados, então é seguro clicar novamente após adicionar mais times.
 - Em uma fase, crie as partidas escolhendo **time da casa** e **visitante**.
 - Campo **"jogo"**: **único**, **ida** ou **volta** (para confrontos de ida e volta).
 - Para registrar o resultado, edite a partida, informe o **placar** e marque o status como **Encerrado** — só partidas encerradas contam na classificação.

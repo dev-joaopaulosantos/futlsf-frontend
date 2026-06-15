@@ -1,4 +1,7 @@
+'use client';
+
 import { cn } from '@/lib/utils';
+import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 
 /**
  * StandingsTable — tabela de classificação de um grupo.
@@ -35,9 +38,12 @@ export default function StandingsTable({ standings }) {
             <th className="px-3 py-3 text-left text-xs font-medium text-muted-foreground w-8">#</th>
             <th className="px-3 py-3 text-left text-xs font-medium text-muted-foreground">Time</th>
             {cols.map((col) => (
-              <th key={col.key} title={col.title} className="px-3 py-3 text-center text-xs font-medium text-muted-foreground">
-                {col.label}
-              </th>
+              <Tooltip key={col.key}>
+                <TooltipTrigger render={<th className="px-3 py-3 text-center text-xs font-medium text-muted-foreground" />}>
+                  {col.label}
+                </TooltipTrigger>
+                <TooltipContent>{col.title}</TooltipContent>
+              </Tooltip>
             ))}
           </tr>
         </thead>

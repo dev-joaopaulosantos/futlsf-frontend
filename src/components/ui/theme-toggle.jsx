@@ -7,11 +7,8 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
 const THEMES = [
-  { value: 'light',          label: 'Gramado',  dot: '#3d8c5a' },
-  { value: 'dark',           label: 'Noite',    dot: '#4a7cb5' },
-  { value: 'theme-fogo',     label: 'Fogo',     dot: '#c0392b' },
-  { value: 'theme-nacional', label: 'Nacional', dot: '#2e8b57' },
-  { value: 'theme-estadio',  label: 'Estádio',  dot: '#c49a2b' },
+  { value: 'light', label: 'Gramado', dot: '#3d8c5a' },
+  { value: 'dark',  label: 'Noite',   dot: '#4a7cb5' },
 ];
 
 function ThemeDot({ color }) {

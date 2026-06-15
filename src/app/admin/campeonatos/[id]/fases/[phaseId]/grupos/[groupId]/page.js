@@ -7,11 +7,13 @@
  */
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
-import { Plus, Pencil, Trash2 } from 'lucide-react';
+import { Plus, Pencil, Trash2, Swords } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 import { Card } from '@/components/ui/card';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import PageShell from '@/components/ui/page-shell';
@@ -25,6 +27,11 @@ import api from '@/lib/api';
 import { toast } from 'sonner';
 import { notifyError } from '@/lib/handleApi';
 
+const GENERATE_MODE_OPTIONS = [
+  { value: 'SINGLE', label: 'Turno único — todos contra todos uma vez' },
+  { value: 'HOME_AWAY', label: 'Ida e volta — cada confronto duas vezes' },
+];
+
 export default function GroupMatchesPage() {
   const { id, phaseId, groupId } = useParams();
   const [group, setGroup] = useState(null);
@@ -36,6 +43,9 @@ export default function GroupMatchesPage() {
   const [editMatch, setEditMatch] = useState(null);
   const [saving, setSaving] = useState(false);
   const [confirmTarget, setConfirmTarget] = useState(null);
+  const [generateOpen, setGenerateOpen] = useState(false);
+  const [generateMode, setGenerateMode] = useState('SINGLE');
+  const [generating, setGenerating] = useState(false);
 
   const { page, setPage, totalPages, paged: pagedMatches, pageSize, setPageSize } = usePagination(matches, 10);
 
@@ -95,6 +105,60 @@ export default function GroupMatchesPage() {
     }
   }
 
+  // Gera as partidas entre os times do grupo. `mode`:
+  //  - 'SINGLE'    → turno único (cada dupla 1x); dedup por par NÃO-ordenado.
+  //  - 'HOME_AWAY' → ida e volta (cada dupla 2x, mando alternado); dedup por par
+  //    ORDENADO, marcando ida (FIRST_LEG) e volta (SECOND_LEG).
+  // Em ambos os casos pula confrontos já existentes, para poder clicar de novo
+  // sem duplicar.
+  async function handleGenerate(mode) {
+    setGenerateOpen(false);
+    setGenerating(true);
+    try {
+      const toCreate = [];
+      if (mode === 'HOME_AWAY') {
+        const existing = new Set(matches.map((m) => `${m.homeTeamId}-${m.awayTeamId}`));
+        for (let i = 0; i < teams.length; i++) {
+          for (let j = i + 1; j < teams.length; j++) {
+            const a = teams[i].id, b = teams[j].id;
+            if (!existing.has(`${a}-${b}`)) toCreate.push({ homeTeamId: a, awayTeamId: b, leg: 'FIRST_LEG' });
+            if (!existing.has(`${b}-${a}`)) toCreate.push({ homeTeamId: b, awayTeamId: a, leg: 'SECOND_LEG' });
+          }
+        }
+      } else {
+        const existing = new Set(matches.map((m) => [m.homeTeamId, m.awayTeamId].sort((x, y) => x - y).join('-')));
+        for (let i = 0; i < teams.length; i++) {
+          for (let j = i + 1; j < teams.length; j++) {
+            const key = [teams[i].id, teams[j].id].sort((x, y) => x - y).join('-');
+            if (!existing.has(key)) toCreate.push({ homeTeamId: teams[i].id, awayTeamId: teams[j].id, leg: 'SINGLE' });
+          }
+        }
+      }
+
+      if (toCreate.length === 0) {
+        toast.info('Todos os confrontos já foram criados.');
+        return;
+      }
+
+      await Promise.all(
+        toCreate.map((c) =>
+          api.post('/matches', {
+            ...c,
+            phaseId: parseInt(phaseId),
+            groupId: parseInt(groupId),
+            status: 'SCHEDULED',
+          }),
+        ),
+      );
+      toast.success(`${toCreate.length} confronto(s) criado(s)!`);
+      load();
+    } catch (err) {
+      notifyError(err, 'Erro ao gerar confrontos.');
+    } finally {
+      setGenerating(false);
+    }
+  }
+
   if (loading) return null;
 
   return (
@@ -104,9 +168,18 @@ export default function GroupMatchesPage() {
         subtitle="Classificação e partidas do grupo"
         backHref={`/admin/campeonatos/${id}/fases/${phaseId}/grupos`}
         actions={
-          <Button size="sm" onClick={() => setCreateOpen(true)}>
-            <Plus className="h-4 w-4" /> Nova Partida
-          </Button>
+          <>
+            <Button
+              variant="outline"
+              onClick={() => setGenerateOpen(true)}
+              disabled={teams.length < 2 || generating}
+            >
+              <Swords className="h-4 w-4" /> {generating ? 'Gerando...' : 'Gerar confrontos'}
+            </Button>
+            <Button onClick={() => setCreateOpen(true)}>
+              <Plus className="h-4 w-4" /> Nova Partida
+            </Button>
+          </>
         }
       />
 
@@ -155,12 +228,18 @@ export default function GroupMatchesPage() {
                       <span className="hidden text-xs text-muted-foreground sm:block">{formatDate(match.matchDate)}</span>
                     </div>
                     <div className="flex items-center">
-                      <Button variant="ghost" size="icon-sm" onClick={() => setEditMatch(match)} aria-label="Editar partida">
-                        <Pencil className="h-3.5 w-3.5" />
-                      </Button>
-                      <Button variant="ghost" size="icon-sm" className="text-destructive hover:text-destructive" onClick={() => setConfirmTarget(match.id)} aria-label="Excluir partida">
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </Button>
+                      <Tooltip>
+                        <TooltipTrigger render={<Button variant="ghost" size="icon" onClick={() => setEditMatch(match)} aria-label="Editar partida" />}>
+                          <Pencil className="h-3.5 w-3.5" />
+                        </TooltipTrigger>
+                        <TooltipContent>Editar partida</TooltipContent>
+                      </Tooltip>
+                      <Tooltip>
+                        <TooltipTrigger render={<Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" onClick={() => setConfirmTarget(match.id)} aria-label="Excluir partida" />}>
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </TooltipTrigger>
+                        <TooltipContent>Excluir partida</TooltipContent>
+                      </Tooltip>
                     </div>
                   </div>
                   <div className="flex items-center gap-2 text-sm">
@@ -191,6 +270,34 @@ export default function GroupMatchesPage() {
         confirmLabel="Excluir"
         onConfirm={handleDeleteConfirm}
       />
+
+      <Dialog open={generateOpen} onOpenChange={setGenerateOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Gerar confrontos</DialogTitle>
+            <DialogDescription>
+              Escolha o formato. Confrontos que já existem não serão duplicados.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <Select value={generateMode} onValueChange={setGenerateMode} items={GENERATE_MODE_OPTIONS}>
+              <SelectTrigger className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {GENERATE_MODE_OPTIONS.map((o) => (
+                  <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <div className="flex justify-end">
+              <Button onClick={() => handleGenerate(generateMode)} disabled={generating}>
+                {generating ? 'Gerando...' : 'Gerar'}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
         <DialogContent>

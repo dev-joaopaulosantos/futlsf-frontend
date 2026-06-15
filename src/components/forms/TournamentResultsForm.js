@@ -3,6 +3,7 @@
 import { useForm, useFieldArray } from 'react-hook-form';
 import { Plus, Trash2, Trophy, Medal, Award } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 import { Input } from '@/components/ui/input';
 import Field from '@/components/ui/field';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -153,16 +154,12 @@ export default function TournamentResultsForm({ tournament, teams, onSubmit, loa
                 <Field label={i === 0 ? 'Prêmio' : undefined} className="flex-1">
                   <Input placeholder="Ex: R$ 5.000 + troféu" {...register(`awards.${i}.prize`)} />
                 </Field>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  className="text-destructive hover:text-destructive"
-                  onClick={() => remove(i)}
-                  aria-label="Remover premiação"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </Button>
+                <Tooltip>
+                  <TooltipTrigger render={<Button type="button" variant="ghost" size="icon" className="text-destructive hover:text-destructive" onClick={() => remove(i)} aria-label="Remover premiação" />}>
+                    <Trash2 className="h-4 w-4" />
+                  </TooltipTrigger>
+                  <TooltipContent>Remover premiação</TooltipContent>
+                </Tooltip>
               </div>
             ))}
           </div>

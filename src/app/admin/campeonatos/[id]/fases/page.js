@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 import { Card } from '@/components/ui/card';
 import PageShell from '@/components/ui/page-shell';
 import PageHeader from '@/components/ui/page-header';
@@ -77,7 +78,7 @@ export default function FasesPage() {
         subtitle="Passo 3 de 4 — defina o formato da competição"
         backHref={`/admin/campeonatos/${id}`}
         actions={
-          <Button size="sm" onClick={() => setCreateOpen(true)}>
+          <Button onClick={() => setCreateOpen(true)}>
             <Plus className="h-4 w-4" /> Nova Fase
           </Button>
         }
@@ -120,9 +121,12 @@ export default function FasesPage() {
                 {phase.type === 'LEAGUE' ? 'Grupos' : 'Partidas'} →
               </Button>
 
-              <Button variant="ghost" size="icon-sm" className="text-destructive hover:text-destructive" onClick={() => handleDelete(phase.id)} aria-label="Excluir fase">
-                <Trash2 className="h-4 w-4" />
-              </Button>
+              <Tooltip>
+                <TooltipTrigger render={<Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" onClick={() => handleDelete(phase.id)} aria-label="Excluir fase" />}>
+                  <Trash2 className="h-4 w-4" />
+                </TooltipTrigger>
+                <TooltipContent>Excluir fase</TooltipContent>
+              </Tooltip>
             </div>
           ))}
         </Card>

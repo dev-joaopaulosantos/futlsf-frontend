@@ -13,6 +13,7 @@ import { notifyError } from '@/lib/handleApi';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 import PageShell from '@/components/ui/page-shell';
 import PageHeader from '@/components/ui/page-header';
 import EmptyState from '@/components/ui/empty-state';
@@ -116,18 +117,18 @@ export default function OrganizerTimesPage() {
               <span className="flex-1 text-sm font-medium">{team.name}</span>
               {canEdit && (
                 <>
-                  <Button variant="ghost" size="icon-sm" onClick={() => setEditTeam(team)} aria-label="Editar">
-                    <Pencil className="h-3.5 w-3.5" />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    className="text-destructive hover:text-destructive"
-                    onClick={() => handleDelete(team)}
-                    aria-label="Excluir"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </Button>
+                  <Tooltip>
+                    <TooltipTrigger render={<Button variant="ghost" size="icon" onClick={() => setEditTeam(team)} aria-label="Editar time" />}>
+                      <Pencil className="h-3.5 w-3.5" />
+                    </TooltipTrigger>
+                    <TooltipContent>Editar time</TooltipContent>
+                  </Tooltip>
+                  <Tooltip>
+                    <TooltipTrigger render={<Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" onClick={() => handleDelete(team)} aria-label="Excluir time" />}>
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </TooltipTrigger>
+                    <TooltipContent>Excluir time</TooltipContent>
+                  </Tooltip>
                 </>
               )}
             </div>

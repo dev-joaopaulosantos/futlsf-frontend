@@ -16,6 +16,7 @@ import { Plus, Pencil, Trash2, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 import { Card } from '@/components/ui/card';
 import PageShell from '@/components/ui/page-shell';
 import PageHeader from '@/components/ui/page-header';
@@ -95,7 +96,7 @@ export default function TimesPage() {
         title="Times"
         subtitle="Cadastro geral de times reutilizáveis nos campeonatos"
         actions={
-          <Button size="sm" onClick={() => setCreateOpen(true)}>
+          <Button onClick={() => setCreateOpen(true)}>
             <Plus className="h-4 w-4" /> Novo Time
           </Button>
         }
@@ -133,12 +134,18 @@ export default function TimesPage() {
                 )}
               </div>
               <span className="flex-1 text-sm font-medium">{team.name}</span>
-              <Button variant="ghost" size="icon-sm" onClick={() => setEditTeam(team)} aria-label="Editar time">
-                <Pencil className="h-3.5 w-3.5" />
-              </Button>
-              <Button variant="ghost" size="icon-sm" className="text-destructive hover:text-destructive" onClick={() => handleDelete(team.id)} aria-label="Excluir time">
-                <Trash2 className="h-3.5 w-3.5" />
-              </Button>
+              <Tooltip>
+                <TooltipTrigger render={<Button variant="ghost" size="icon" onClick={() => setEditTeam(team)} aria-label="Editar time" />}>
+                  <Pencil className="h-3.5 w-3.5" />
+                </TooltipTrigger>
+                <TooltipContent>Editar time</TooltipContent>
+              </Tooltip>
+              <Tooltip>
+                <TooltipTrigger render={<Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" onClick={() => handleDelete(team.id)} aria-label="Excluir time" />}>
+                  <Trash2 className="h-3.5 w-3.5" />
+                </TooltipTrigger>
+                <TooltipContent>Excluir time</TooltipContent>
+              </Tooltip>
             </div>
           ))}
         </Card>

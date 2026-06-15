@@ -15,6 +15,7 @@ import { Users, Layers, Trash2, ExternalLink, Pencil, Check, Circle, Trophy } fr
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 import { Card, CardContent } from '@/components/ui/card';
 import PageShell from '@/components/ui/page-shell';
 import PageHeader from '@/components/ui/page-header';
@@ -117,15 +118,18 @@ export default function AdminTournamentHub() {
         backHref="/admin/campeonatos"
         actions={
           <>
-            <Button variant="outline" size="sm" render={<Link href={`/torneios/${id}`} target="_blank" />}>
+            <Button variant="outline" render={<Link href={`/torneios/${id}`} target="_blank" />}>
               <ExternalLink className="h-3.5 w-3.5" /> Ver público
             </Button>
-            <Button variant="outline" size="sm" onClick={() => setEditOpen(true)}>
+            <Button variant="outline" onClick={() => setEditOpen(true)}>
               <Pencil className="h-3.5 w-3.5" /> Editar
             </Button>
-            <Button variant="destructive" size="icon-sm" onClick={handleDelete} aria-label="Excluir">
-              <Trash2 className="h-3.5 w-3.5" />
-            </Button>
+            <Tooltip>
+              <TooltipTrigger render={<Button variant="destructive" size="icon" onClick={handleDelete} aria-label="Excluir campeonato" />}>
+                <Trash2 className="h-3.5 w-3.5" />
+              </TooltipTrigger>
+              <TooltipContent>Excluir campeonato</TooltipContent>
+            </Tooltip>
           </>
         }
       />
@@ -184,7 +188,7 @@ export default function AdminTournamentHub() {
                 {tournamentStatusLabel(tournament.status)}
               </Badge>
             </div>
-            <Button variant="outline" size="sm" onClick={() => setResultsOpen(true)}>
+            <Button variant="outline" onClick={() => setResultsOpen(true)}>
               <Pencil className="h-3.5 w-3.5" /> Editar resultados
             </Button>
           </div>

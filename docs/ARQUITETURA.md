@@ -25,7 +25,7 @@ Se você é novo em React/Next, guarde estas 4 ideias (detalhes no glossário):
 | `components/ui/` | Peças visuais genéricas: botão, diálogo, select, abas, paginação, etc. |
 | `components/forms/` | Os formulários (criar/editar time, partida, usuário...). |
 | `components/layout/` | Cabeçalho, rodapé, menu lateral e os "provedores" de tema e de login. |
-| `components/tournament/` | Peças do domínio: card de partida, card de campeonato, tabela de classificação. |
+| `components/tournament/` | Peças do domínio: card de partida, card de campeonato, tabela de classificação e `TournamentBrowser` (lista pública com busca/filtro por status). |
 | `lib/` | Funções utilitárias: `api.js` (chamadas com login), `publicFetch.js` (chamadas públicas), `permissions.js`, `utils.js`, etc. |
 | `hooks/` | Hooks próprios: `useAuth` (login) e `usePagination` (paginação). |
 | `store/` | `authStore.js`: a "mochila global" com o usuário logado e o token. |
@@ -67,6 +67,7 @@ sequenceDiagram
 
 - **Mochila (`store/authStore.js`)**: guarda `user`, `accessToken` e `authLoading`; tem as ações `setAuth`, `setUser`, `clearAuth`.
 - **Entrar/Sair**: `useLogin(email, senha)` e `useLogout()` em `hooks/useAuth.js`.
+- **Entrar com Google**: `useGoogleLogin(credential)` em `hooks/useAuth.js` envia o ID token do Google para `/auth/google` e recebe a mesma sessão do login normal. O botão fica em `components/auth/GoogleAuthButton.js` (usado em `/login` e `/registro`), habilitado pelo `GoogleProvider` (`components/layout/GoogleProvider.js`) no layout raiz — que só envolve o app se `NEXT_PUBLIC_GOOGLE_CLIENT_ID` estiver definido.
 - **Proteção do painel**: `app/admin/layout.js` espera o carregamento; se não há token, manda para `/login`.
 
 ## Permissões na tela

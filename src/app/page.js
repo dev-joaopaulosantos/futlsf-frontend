@@ -7,7 +7,7 @@
  */
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
-import TournamentCard from '@/components/tournament/TournamentCard';
+import TournamentBrowser from '@/components/tournament/TournamentBrowser';
 import { publicFetch } from '@/lib/publicFetch';
 import { Trophy } from 'lucide-react';
 
@@ -56,24 +56,13 @@ export default async function HomePage() {
       </section>
 
       <main className="flex-1 max-w-6xl mx-auto w-full px-4 py-10">
-        <div className="flex items-center justify-between mb-6">
-          <h2 className="text-xl font-semibold">Campeonatos</h2>
-          <span className="text-sm text-muted-foreground">
-            {sorted.length} campeonato{sorted.length !== 1 ? 's' : ''}
-          </span>
-        </div>
-
         {sorted.length === 0 ? (
           <div className="text-center py-20 text-muted-foreground">
             <Trophy className="h-12 w-12 mx-auto mb-3 opacity-30" />
             <p>Nenhum campeonato cadastrado ainda.</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {sorted.map((t) => (
-              <TournamentCard key={t.id} tournament={t} />
-            ))}
-          </div>
+          <TournamentBrowser tournaments={sorted} />
         )}
       </main>
 

@@ -24,6 +24,7 @@ import { HINTS } from '@/lib/hints';
 import useAuthStore from '@/store/authStore';
 import { hasPermission, PERMISSIONS } from '@/lib/permissions';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 
 export default function TournamentTimesPage() {
   const { id } = useParams();
@@ -138,10 +139,10 @@ export default function TournamentTimesPage() {
         backHref={`/admin/campeonatos/${id}`}
         actions={
           <>
-            <Button variant="outline" size="sm" onClick={() => setNewTeamOpen(true)}>
+            <Button variant="outline" onClick={() => setNewTeamOpen(true)}>
               <Plus className="h-4 w-4" /> Criar novo time
             </Button>
-            <Button size="sm" onClick={() => setAddOpen(true)}>
+            <Button onClick={() => setAddOpen(true)}>
               <Plus className="h-4 w-4" /> Adicionar time
             </Button>
           </>
@@ -186,9 +187,12 @@ export default function TournamentTimesPage() {
                 </Select>
               )}
 
-              <Button variant="ghost" size="icon-sm" className="text-destructive hover:text-destructive" onClick={() => handleRemove(team.id)} aria-label="Remover time">
-                <Trash2 className="h-4 w-4" />
-              </Button>
+              <Tooltip>
+                <TooltipTrigger render={<Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" onClick={() => handleRemove(team.id)} aria-label="Remover time do campeonato" />}>
+                  <Trash2 className="h-4 w-4" />
+                </TooltipTrigger>
+                <TooltipContent>Remover time do campeonato</TooltipContent>
+              </Tooltip>
             </div>
           ))}
         </Card>

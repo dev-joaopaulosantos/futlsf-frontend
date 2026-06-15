@@ -11,6 +11,7 @@ import { Plus, Trash2, LayoutGrid, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Card, CardContent } from '@/components/ui/card';
 import PageShell from '@/components/ui/page-shell';
@@ -31,6 +32,7 @@ export default function GruposPage() {
   const [createOpen, setCreateOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [confirmTarget, setConfirmTarget] = useState(null);
+  const [confirmRemoveTeam, setConfirmRemoveTeam] = useState(null);
 
   async function load() {
     const [gRes, tRes] = await Promise.all([
@@ -84,6 +86,12 @@ export default function GruposPage() {
     }
   }
 
+  function handleRemoveTeamConfirm() {
+    const teamId = confirmRemoveTeam;
+    setConfirmRemoveTeam(null);
+    handleAssignGroup(teamId, null);
+  }
+
   return (
     <PageShell>
       <PageHeader
@@ -91,7 +99,7 @@ export default function GruposPage() {
         subtitle="Divida os times em chaves para a classificação"
         backHref={`/admin/campeonatos/${id}/fases`}
         actions={
-          <Button size="sm" onClick={() => setCreateOpen(true)}>
+          <Button onClick={() => setCreateOpen(true)}>
             <Plus className="h-4 w-4" /> Novo Grupo
           </Button>
         }
@@ -119,9 +127,12 @@ export default function GruposPage() {
               <CardContent className="space-y-4">
                 <div className="flex items-center justify-between">
                   <h3 className="font-semibold">{group.name}</h3>
-                  <Button variant="ghost" size="icon-sm" className="text-destructive hover:text-destructive" onClick={() => handleDelete(group.id)} aria-label="Excluir grupo">
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
+                  <Tooltip>
+                    <TooltipTrigger render={<Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" onClick={() => handleDelete(group.id)} aria-label="Excluir grupo" />}>
+                      <Trash2 className="h-4 w-4" />
+                    </TooltipTrigger>
+                    <TooltipContent>Excluir grupo</TooltipContent>
+                  </Tooltip>
                 </div>
 
                 <ul className="space-y-1.5">
@@ -132,13 +143,12 @@ export default function GruposPage() {
                           {m.team?.name?.charAt(0)}
                         </span>
                         <span className="flex-1">{m.team?.name}</span>
-                        <button
-                          onClick={() => handleAssignGroup(m.team?.id ?? m.teamId, null)}
-                          className="text-muted-foreground/50 transition-colors hover:text-destructive"
-                          aria-label="Remover do grupo"
-                        >
-                          <X className="h-3.5 w-3.5" />
-                        </button>
+                        <Tooltip>
+                          <TooltipTrigger render={<button onClick={() => setConfirmRemoveTeam(m.team?.id ?? m.teamId)} className="flex h-8 w-8 items-center justify-center text-muted-foreground/50 transition-colors hover:text-destructive" aria-label="Remover do grupo" />}>
+                            <X className="h-3.5 w-3.5" />
+                          </TooltipTrigger>
+                          <TooltipContent>Remover do grupo</TooltipContent>
+                        </Tooltip>
                       </li>
                     ))
                   ) : (
@@ -189,6 +199,16 @@ export default function GruposPage() {
         description="Esta ação não pode ser desfeita."
         confirmLabel="Excluir"
         onConfirm={handleDeleteConfirm}
+      />
+
+      <ConfirmDialog
+        open={confirmRemoveTeam !== null}
+        onOpenChange={(o) => !o && setConfirmRemoveTeam(null)}
+        title="Remover time do grupo"
+        description="O time voltará para a lista de não alocados e poderá ser adicionado a outro grupo."
+        confirmLabel="Remover"
+        variant="destructive"
+        onConfirm={handleRemoveTeamConfirm}
       />
 
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>

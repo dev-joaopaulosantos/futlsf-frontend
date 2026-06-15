@@ -12,7 +12,8 @@
  * são componentes client separados, importados aqui.
  *
  * ORDEM DOS PROVIDERS (de fora para dentro): tema → progresso de navegação →
- * autenticação → conteúdo. Provider mais externo "envolve" os internos.
+ * login com Google → autenticação → conteúdo. Provider mais externo "envolve"
+ * os internos.
  * ============================================================================
  */
 import { Manrope } from 'next/font/google';
@@ -20,6 +21,7 @@ import { ViewTransition } from 'react';
 import './globals.css';
 import { Toaster } from '@/components/ui/sonner';
 import AuthProvider from '@/components/layout/AuthProvider';
+import GoogleProvider from '@/components/layout/GoogleProvider';
 import ThemeProvider from '@/components/layout/ThemeProvider';
 import NavProgress from '@/components/ui/nav-progress';
 
@@ -49,10 +51,12 @@ export default function RootLayout({ children }) {
       <body className="min-h-full flex flex-col">
         <ThemeProvider>
           <NavProgress />
-          <AuthProvider>
-            <ViewTransition>{children}</ViewTransition>
-          </AuthProvider>
-          <Toaster richColors position="top-right" />
+          <GoogleProvider>
+            <AuthProvider>
+              <ViewTransition>{children}</ViewTransition>
+            </AuthProvider>
+          </GoogleProvider>
+          <Toaster richColors closeButton position="top-right" />
         </ThemeProvider>
       </body>
     </html>

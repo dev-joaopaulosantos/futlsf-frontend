@@ -9,6 +9,7 @@ import { CircleCheckIcon, InfoIcon, TriangleAlertIcon, OctagonXIcon, Loader2Icon
  * biblioteca sonner. Fica no layout raiz; em qualquer lugar do app chamamos
  * `toast.success(...)` / `toast.error(...)` (ou notifyError) e a mensagem surge aqui.
  */
+
 const Toaster = ({
   ...props
 }) => {

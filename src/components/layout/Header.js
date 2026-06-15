@@ -49,21 +49,21 @@ export default function Header() {
           </Link>
           {user ? (
             <>
-              <Button variant="ghost" size="sm" render={<Link href="/admin" />}>
+              <Button variant="ghost" render={<Link href="/admin" />}>
                 <LayoutDashboard className="h-4 w-4" />
                 Painel
               </Button>
-              <Button variant="outline" size="sm" onClick={() => setLogoutOpen(true)}>
+              <Button variant="outline" onClick={() => setLogoutOpen(true)}>
                 <LogOut className="h-4 w-4" />
                 Sair
               </Button>
             </>
           ) : (
             <>
-              <Button variant="ghost" size="sm" render={<Link href="/registro" />}>
+              <Button variant="ghost" render={<Link href="/registro" />}>
                 Criar conta
               </Button>
-              <Button size="sm" render={<Link href="/login" />}>
+              <Button render={<Link href="/login" />}>
                 <LogIn className="h-4 w-4" />
                 Entrar
               </Button>

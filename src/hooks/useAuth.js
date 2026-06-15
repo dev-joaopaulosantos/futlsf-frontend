@@ -63,6 +63,27 @@ export function useLogin() {
 }
 
 /**
+ * useGoogleLogin — devolve uma função `googleLogin(accessToken)`.
+ *
+ * `accessToken` é o token do Google obtido pelo hook `useGoogleLogin` da lib
+ * `@react-oauth/google` (disparado no popup de escolha de conta). A função o
+ * envia para POST /auth/google; o backend valida chamando a API do Google,
+ * encontra ou cria o usuário e devolve usuário + access token do sistema
+ * (mesmo formato do login normal). Erros sobem para o componente tratar.
+ * @returns {(accessToken: string) => Promise<object>}
+ */
+export function useGoogleLogin() {
+  const { setAuth } = useAuthStore();
+
+  return async (accessToken) => {
+    const { data } = await api.post('/auth/google', { accessToken });
+    const { user, accessToken: token } = data.data;
+    setAuth(user, token);
+    return user;
+  };
+}
+
+/**
  * useLogout — devolve uma função para encerrar a sessão.
  * Avisa o backend (POST /auth/logout) para revogar o refresh token, limpa o
  * store e leva o usuário para a home. O `finally` garante a limpeza local mesmo

@@ -8,15 +8,16 @@
  * Client Component porque tem navegação por fases interativa: o usuário troca a
  * fase ativa e a página recarrega os dados daquela fase (grupos ou partidas).
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import PhaseNav from '@/components/tournament/PhaseNav';
 import MatchCard from '@/components/tournament/MatchCard';
 import StandingsTable from '@/components/tournament/StandingsTable';
-import { Trophy, Users, Layers, Award, Medal, Crown, UserCog } from 'lucide-react';
+import { Trophy, Users, Layers, Award, Medal, Crown, UserCog, ChevronDown, Goal, BarChart3, CheckCircle2, CalendarClock, History } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { Collapsible, CollapsibleTrigger, CollapsiblePanel } from '@/components/ui/collapsible';
 import { phaseTypeLabel, tournamentStatusLabel, tournamentStatusClass, cn } from '@/lib/utils';
 import { publicFetch } from '@/lib/publicFetch';
 import Link from 'next/link';
@@ -28,7 +29,10 @@ export default function TournamentPage() {
   const [activePhaseId, setActivePhaseId] = useState(null);
   const [groups, setGroups] = useState([]);
   const [matches, setMatches] = useState([]);
+  const [allMatches, setAllMatches] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [upcomingOpen, setUpcomingOpen] = useState(false);
+  const [recentOpen, setRecentOpen] = useState(false);
 
   // 1º efeito: ao abrir, busca o campeonato e suas fases EM PARALELO
   // (Promise.all espera as duas terminarem). Já seleciona a primeira fase.
@@ -66,6 +70,46 @@ export default function TournamentPage() {
     }
     loadPhaseData();
   }, [activePhaseId, phases]);
+
+  // 3º efeito: agrega TODAS as partidas do torneio (de todas as fases) para a
+  // agenda e as estatísticas. Busca por fase em paralelo e concatena. Toda
+  // partida tem phaseId (mesmo as de grupo), então /matches?phaseId= cobre tudo.
+  useEffect(() => {
+    if (phases.length === 0) return;
+    Promise.all(phases.map((p) => publicFetch(`/matches?phaseId=${p.id}`)))
+      .then((res) => setAllMatches(res.flatMap((r) => r.data ?? [])))
+      .catch(() => setAllMatches([]));
+  }, [phases]);
+
+  // Estatísticas do campeonato (computadas a partir das partidas agregadas).
+  const stats = useMemo(() => {
+    const finished = allMatches.filter((m) => m.status === 'FINISHED');
+    const scheduled = allMatches.filter((m) => m.status === 'SCHEDULED');
+    const goals = finished.reduce((sum, m) => sum + (m.homeScore ?? 0) + (m.awayScore ?? 0), 0);
+    return {
+      total: allMatches.length,
+      played: finished.length,
+      scheduled: scheduled.length,
+      goals,
+      avg: finished.length ? (goals / finished.length).toFixed(1) : '0.0',
+    };
+  }, [allMatches]);
+
+  // Próximas partidas (agendadas com data, em ordem crescente) e últimos
+  // resultados (encerradas, ordem decrescente). Limitados a 6 cada.
+  const upcoming = useMemo(() => (
+    allMatches
+      .filter((m) => m.status === 'SCHEDULED' && m.matchDate)
+      .sort((a, b) => new Date(a.matchDate) - new Date(b.matchDate))
+      .slice(0, 6)
+  ), [allMatches]);
+
+  const recent = useMemo(() => (
+    allMatches
+      .filter((m) => m.status === 'FINISHED')
+      .sort((a, b) => new Date(b.matchDate ?? 0) - new Date(a.matchDate ?? 0))
+      .slice(0, 6)
+  ), [allMatches]);
 
   if (loading) return null;
 
@@ -119,7 +163,59 @@ export default function TournamentPage() {
       </section>
 
       <main className="flex-1 max-w-6xl mx-auto w-full px-4 py-8 space-y-6">
+        {stats.total > 0 && (
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+            <StatCard icon={CheckCircle2} label="Partidas realizadas" value={`${stats.played}/${stats.total}`} />
+            <StatCard icon={CalendarClock} label="Partidas agendadas" value={stats.scheduled} />
+            <StatCard icon={Goal} label="Gols no campeonato" value={stats.goals} />
+            <StatCard icon={BarChart3} label="Média de gols/jogo" value={stats.avg} />
+          </div>
+        )}
+
         <TournamentResults tournament={tournament} />
+
+        {(upcoming.length > 0 || recent.length > 0) && (
+          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+            {upcoming.length > 0 && (
+              <Collapsible
+                open={upcomingOpen}
+                onOpenChange={setUpcomingOpen}
+                className="rounded-xl border border-border/50 bg-card/40 p-5"
+              >
+                <CollapsibleTrigger className="group flex w-full items-center gap-2">
+                  <CalendarClock className="h-5 w-5 text-accent" />
+                  <h2 className="text-lg font-semibold">Próximas partidas</h2>
+                  <span className="text-sm text-muted-foreground">({upcoming.length})</span>
+                  <ChevronDown className="ml-auto h-5 w-5 shrink-0 text-muted-foreground transition-transform duration-200 group-data-[panel-open]:rotate-180" />
+                </CollapsibleTrigger>
+                <CollapsiblePanel>
+                  <div className="space-y-3 pt-4">
+                    {upcoming.map((m) => <MatchCard key={m.id} match={m} />)}
+                  </div>
+                </CollapsiblePanel>
+              </Collapsible>
+            )}
+            {recent.length > 0 && (
+              <Collapsible
+                open={recentOpen}
+                onOpenChange={setRecentOpen}
+                className="rounded-xl border border-border/50 bg-card/40 p-5"
+              >
+                <CollapsibleTrigger className="group flex w-full items-center gap-2">
+                  <History className="h-5 w-5 text-primary" />
+                  <h2 className="text-lg font-semibold">Últimos resultados</h2>
+                  <span className="text-sm text-muted-foreground">({recent.length})</span>
+                  <ChevronDown className="ml-auto h-5 w-5 shrink-0 text-muted-foreground transition-transform duration-200 group-data-[panel-open]:rotate-180" />
+                </CollapsibleTrigger>
+                <CollapsiblePanel>
+                  <div className="space-y-3 pt-4">
+                    {recent.map((m) => <MatchCard key={m.id} match={m} />)}
+                  </div>
+                </CollapsiblePanel>
+              </Collapsible>
+            )}
+          </div>
+        )}
 
         {phases.length === 0 ? (
           <p className="text-center text-muted-foreground py-10">Nenhuma fase cadastrada ainda.</p>
@@ -177,6 +273,23 @@ export default function TournamentPage() {
 }
 
 /**
+ * Sub-componente: cartão de uma estatística do campeonato (ícone + valor + rótulo).
+ */
+function StatCard({ icon: Icon, label, value }) {
+  return (
+    <div className="flex items-center gap-3 rounded-xl border border-border/50 bg-card/40 p-4">
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10">
+        <Icon className="h-5 w-5 text-primary" />
+      </div>
+      <div className="min-w-0">
+        <p className="text-xl font-bold leading-tight">{value}</p>
+        <p className="truncate text-xs text-muted-foreground">{label}</p>
+      </div>
+    </div>
+  );
+}
+
+/**
  * Sub-componente: bloco de "Resultados & Premiação" (pódio, prêmios
  * individuais e premiações). Se não houver nada preenchido, não renderiza nada
  * (retorna null), para a seção simplesmente não aparecer.
@@ -196,15 +309,25 @@ function TournamentResults({ tournament }) {
 
   const awards = tournament.awards ?? [];
 
+  // Começa sempre recolhido (mobile e desktop); o usuário expande se quiser.
+  const [open, setOpen] = useState(false);
+
   if (podium.length === 0 && individuals.length === 0 && awards.length === 0) return null;
 
   return (
-    <section className="space-y-6 rounded-xl border border-border/50 bg-card/40 p-5 md:p-6">
-      <div className="flex items-center gap-2">
+    <Collapsible
+      open={open}
+      onOpenChange={setOpen}
+      className="rounded-xl border border-border/50 bg-card/40 p-5 md:p-6"
+    >
+      <CollapsibleTrigger className="group flex w-full items-center gap-2">
         <Trophy className="h-5 w-5 text-accent" />
         <h2 className="text-lg font-semibold">Resultados & Premiação</h2>
-      </div>
+        <ChevronDown className="ml-auto h-5 w-5 shrink-0 text-muted-foreground transition-transform duration-200 group-data-[panel-open]:rotate-180" />
+      </CollapsibleTrigger>
 
+      <CollapsiblePanel>
+        <div className="space-y-6 pt-6">
       {podium.length > 0 && (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           {podium.map((p) => (
@@ -246,6 +369,8 @@ function TournamentResults({ tournament }) {
           </ul>
         </div>
       )}
-    </section>
+        </div>
+      </CollapsiblePanel>
+    </Collapsible>
   );
 }

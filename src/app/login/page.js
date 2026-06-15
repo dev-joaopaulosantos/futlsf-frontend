@@ -12,6 +12,7 @@ import { Label } from '@/components/ui/label';
 import { useLogin } from '@/hooks/useAuth';
 import { toast } from 'sonner';
 import { notifyError } from '@/lib/handleApi';
+import GoogleAuthButton from '@/components/auth/GoogleAuthButton';
 import Link from 'next/link';
 
 export default function LoginPage() {
@@ -88,6 +89,8 @@ export default function LoginPage() {
               {loading ? 'Entrando...' : 'Entrar'}
             </Button>
           </form>
+
+          <GoogleAuthButton />
         </div>
 
         <p className="text-center text-sm text-muted-foreground mt-4 space-x-3">
